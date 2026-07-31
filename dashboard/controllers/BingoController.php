@@ -123,6 +123,7 @@ class BingoController {
             [':id' => $id_bingo]
         );
 
+        $usuario = getUsuarioSesion();
         include __DIR__ . '/../views/ver_bingo.php';
     }
 
