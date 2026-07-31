@@ -1,671 +1,116 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>BingoStart - Jugar #<?= $bingo['id_bingo'] ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= assetAdmin('assets/css/style.css') ?>">
     <style>
-        :root {
-            --primary: #28a745;
-            --primary-dark: #1e7e34;
-        }
-        body { background: #f0f2f5; font-family: 'Nunito', sans-serif; }
-        
-        .bingo-info-card {
-            background: linear-gradient(135deg, #28a745, #20c997);
-            color: white;
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-        .bingo-info-card h2 { font-weight: 800; margin-bottom: 5px; }
-        .bingo-info-card .badge-info { background: rgba(255,255,255,0.2); color: white; }
-        .bingo-info-card .stat-box {
-            background: rgba(255,255,255,0.15);
-            border-radius: 10px;
-            padding: 10px;
-            text-align: center;
-        }
-        .bingo-info-card .stat-box .num { font-size: 1.5rem; font-weight: 800; }
-        .bingo-info-card .stat-box .label { font-size: 0.75rem; opacity: 0.9; }
-
-        .numero-actual-container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-            padding: 30px;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        .numero-actual {
-            font-size: 6rem;
-            font-weight: 900;
-            color: var(--primary);
-            line-height: 1;
-            transition: all 0.3s ease;
-        }
-        .numero-actual.tipo-opuesto {
-            color: #dc3545;
-        }
-        .numero-actual-label {
-            font-size: 1rem;
-            color: #6c757d;
-            margin-top: 5px;
-        }
-
-        .controles {
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-            padding: 15px 20px;
-            margin-bottom: 20px;
-        }
-        .controles .btn {
-            border-radius: 50px;
-            padding: 10px 25px;
-            font-weight: 700;
-        }
-
-        .tablero {
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-            padding: 20px;
-        }
-        .tablero-grid {
-            display: grid;
-            grid-template-columns: repeat(10, 1fr);
-            gap: 6px;
-        }
-        .tablero-numero {
-            aspect-ratio: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 1rem;
-            border-radius: 8px;
-            background: #f8f9fa;
-            color: #495057;
-            border: 2px solid transparent;
-            transition: all 0.3s ease;
-            cursor: default;
-        }
-        .tablero-numero.sorteado {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary-dark);
-            transform: scale(0.95);
-        }
-        .tablero-numero.sorteado-opuesto {
-            background: #dc3545;
-            color: white;
-            border-color: #a71d2a;
-            transform: scale(0.95);
-        }
-        .tablero-numero.ultimo-sorteado {
-            animation: pulse 0.6s ease;
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(1.2); }
-            50% { transform: scale(1.1); }
-            100% { transform: scale(0.95); }
-        }
-
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .fade-in-up { animation: fadeInUp 0.5s ease; }
-
-        .ultimos-numeros {
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-            padding: 15px;
-            max-height: 400px;
-            overflow-y: auto;
-        }
-        .ultimos-numeros .num-item {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
-            font-weight: 700;
-            font-size: 0.9rem;
-            margin: 3px;
-            background: #e9ecef;
-        }
-        .ultimos-numeros .num-item.normal { background: var(--primary); color: white; }
-        .ultimos-numeros .num-item.opuesto { background: #dc3545; color: white; }
-
-        .countdown-overlay {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 9999;
-        }
-        .countdown-number {
-            font-size: 15rem;
-            font-weight: 900;
-            color: white;
-            animation: countPulse 1s ease;
-        }
-        @keyframes countPulse {
-            0% { transform: scale(2); opacity: 0; }
-            50% { transform: scale(1); opacity: 1; }
-            100% { transform: scale(0.8); opacity: 0.8; }
-        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        html,body{height:100%;overflow:hidden;background:#f0f2f5;font-family:"Nunito",sans-serif}
+        .app{height:100vh;display:flex;flex-direction:column;padding:4px 6px;gap:4px;overflow:hidden}
+        .banner{flex-shrink:0;background:linear-gradient(135deg,#28a745,#20c997);color:#fff;border-radius:8px;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;font-size:clamp(0.65rem,1vw,0.85rem)}
+        .banner .title{font-weight:800;font-size:clamp(0.8rem,1.3vw,1.1rem)}
+        .banner .badge{background:rgba(255,255,255,0.2);color:#fff;padding:2px 8px;border-radius:20px;font-size:clamp(0.55rem,0.7vw,0.7rem)}
+        .banner .stats{display:flex;gap:4px}
+        .banner .stat{background:rgba(255,255,255,0.15);border-radius:6px;padding:2px 8px;text-align:center;min-width:45px}
+        .banner .stat .n{font-weight:800;font-size:clamp(0.75rem,1.1vw,1rem);line-height:1.1}
+        .banner .stat .l{font-size:clamp(0.45rem,0.6vw,0.6rem);opacity:.85}
+        .banner .btn-salir{color:#fff;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:20px;padding:3px 10px;text-decoration:none;font-weight:600;font-size:clamp(0.6rem,0.8vw,0.75rem);white-space:nowrap}
+        .banner .btn-salir:hover{background:rgba(255,255,255,0.3);color:#fff}
+        .body{flex:1;display:flex;gap:4px;min-height:0}
+        .left{flex:1;display:flex;flex-direction:column;gap:4px;min-height:0}
+        .num-row{flex-shrink:0;display:flex;align-items:center;gap:6px;background:#fff;border-radius:8px;padding:4px 10px;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+        .num-row .big{font-size:clamp(2.5rem,5.5vw,4.5rem);font-weight:900;color:#28a745;line-height:1;min-width:80px;text-align:center;transition:color .3s}
+        .num-row .big.opuesto{color:#dc3545}
+        .num-row .label{font-size:clamp(0.55rem,0.75vw,0.7rem);color:#6c757d;flex:1}
+        .num-row .btns{display:flex;gap:3px}
+        .num-row .btns .btn{border-radius:50px;font-weight:700;font-size:clamp(0.5rem,0.7vw,0.65rem);padding:3px 10px;white-space:nowrap}
+        .tablero-wrap{flex:1;min-height:0;background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.06);padding:4px;display:flex;align-items:center;justify-content:center}
+        .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:100%;height:100%}
+                .grid .c{display:flex;align-items:center;justify-content:center;font-weight:800;border-radius:4px;background:#dee2e6;color:#212529;border:1.5px solid #adb5bd;font-size:clamp(0.7rem,1.25vw,1rem);transition:all .2s;text-shadow:0 0 2px rgba(0,0,0,0.1)}
+        .grid .c.s{background:#28a745;color:#fff;border-color:#1e7e34;box-shadow:inset 0 0 6px rgba(0,0,0,0.15)}
+        .grid .c.so{background:#dc3545;color:#fff;border-color:#a71d2a;box-shadow:inset 0 0 6px rgba(0,0,0,0.15)}
+        .grid .c.u{animation:pulse .5s ease;box-shadow:0 0 10px rgba(40,167,69,0.6);z-index:2}
+        @keyframes pulse{0%{transform:scale(1.2);box-shadow:0 0 12px rgba(40,167,69,0.8)}50%{transform:scale(1.1);box-shadow:0 0 8px rgba(40,167,69,0.5)}100%{transform:scale(1);box-shadow:0 0 10px rgba(40,167,69,0.6)}}
+        .right{flex-shrink:0;width:140px;background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.06);padding:6px;display:flex;flex-direction:column;overflow:hidden}
+        .right h6{font-size:clamp(0.6rem,0.75vw,0.75rem);font-weight:700;margin-bottom:4px;flex-shrink:0}
+        .right .list{flex:1;overflow-y:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px}
+        .right .list .ni{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:4px;font-weight:700;font-size:clamp(0.5rem,0.65vw,0.65rem);background:#e9ecef;flex-shrink:0}
+        .right .list .ni.n{background:#28a745;color:#fff}
+        .right .list .ni.o{background:#dc3545;color:#fff}
+        .overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;z-index:9999}
+        .overlay .num{font-size:15rem;font-weight:900;color:#fff;animation:cp 1s ease}
+        @keyframes cp{0%{transform:scale(2);opacity:0}50%{transform:scale(1);opacity:1}100%{transform:scale(.8);opacity:.8}}
+        @media(max-width:768px){.right{width:100px}.right .list .ni{width:24px;height:24px}}
+        @media(max-width:600px){.right{display:none}.grid .c{font-size:clamp(0.45rem,2vw,0.6rem)}}
     </style>
 </head>
 <body>
-
-    <div class="bingo-info-card m-3">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-            <div>
-                <h2><i class="fas fa-dice-d6 me-2"></i>Bingo #<?= $bingo['id_bingo'] ?></h2>
-                <span class="badge badge-info me-2"><?= ucfirst($bingo['nombre_tipo']) ?></span>
-                <?php if ($bingo['lleva_lineas']): ?>
-                    <span class="badge badge-info me-2"><i class="fas fa-grip-lines me-1"></i><?= $bingo['cantidad_lineas'] ?> líneas x $<?= number_format($bingo['precio_linea'], 0) ?></span>
-                <?php endif; ?>
-                <?php if ($bingo['lleva_cuatro_esquinas']): ?>
-                    <span class="badge badge-info"><i class="fas fa-border-all me-1"></i>4 Esquinas $<?= number_format($bingo['premio_cuatro_esquinas'], 0) ?></span>
-                <?php endif; ?>
-            </div>
-            <a href="<?= baseUrlAdmin() ?>?action=bingos" class="btn btn-outline-light btn-sm">
-                <i class="fas fa-arrow-left me-1"></i>Salir
-            </a>
+<div class="app">
+    <div class="banner">
+        <div style="display:flex;align-items:center;gap:4px;">
+            <i class="fas fa-dice-d6" style="font-size:clamp(0.9rem,1.3vw,1.1rem)"></i>
+            <span class="title">Bingo #<?= $bingo['id_bingo'] ?></span>
+            <span class="badge"><?= ucfirst($bingo['nombre_tipo']) ?></span>
+            <?php if ($bingo['lleva_lineas']): ?>
+                <span class="badge"><i class="fas fa-grip-lines me-1"></i><?= $bingo['cantidad_lineas'] ?>L</span>
+            <?php endif; ?>
+            <?php if ($bingo['lleva_cuatro_esquinas']): ?>
+                <span class="badge"><i class="fas fa-border-all me-1"></i>4E</span>
+            <?php endif; ?>
         </div>
-        <div class="row g-2">
-            <div class="col-4 col-md-2">
-                <div class="stat-box">
-                    <div class="num">$<?= number_format($bingo['premio_bingo'], 0) ?></div>
-                    <div class="label">Premio Bingo</div>
+        <div class="stats">
+            <div class="stat"><div class="n" id="totalS">0</div><div class="l">Sorteo</div></div>
+            <div class="stat"><div class="n" id="restan">90</div><div class="l">Restan</div></div>
+            <div class="stat"><div class="n" id="premioDisplay">$<?= number_format($bingo['premio_bingo'],0) ?></div><div class="l">Premio</div></div>
+        </div>
+        <a href="<?= baseUrlAdmin() ?>?action=bingos" class="btn-salir"><i class="fas fa-arrow-left me-1"></i>Salir</a>
+    </div>
+    <div class="body">
+        <div class="left">
+            <div class="num-row">
+                <div class="big" id="numActual">--</div>
+                <div class="label" id="statusLabel">Esperando...</div>
+                <div class="btns">
+                    <button class="btn btn-success" id="btnPlay"><i class="fas fa-play me-1"></i>Iniciar</button>
+                    <button class="btn btn-warning d-none" id="btnPausa"><i class="fas fa-pause me-1"></i>Pausa</button>
+                    <button class="btn btn-danger" id="btnDetener"><i class="fas fa-stop me-1"></i>Fin</button>
                 </div>
             </div>
-            <div class="col-4 col-md-2">
-                <div class="stat-box">
-                    <div class="num">$<?= number_format($bingo['valor_fraccion'], 0) ?></div>
-                    <div class="label">Fracción</div>
-                </div>
-            </div>
-            <div class="col-4 col-md-2">
-                <div class="stat-box">
-                    <div class="num"><?= $bingo['cartones_por_fraccion'] ?></div>
-                    <div class="label">Cartones x Fracción</div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="stat-box">
-                    <div class="num" id="totalSorteados"><?= count($numeros_array) ?></div>
-                    <div class="label">Números Sorteados</div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="stat-box">
-                    <div class="num" id="restantesNumeros"><?= 90 - count($numeros_array) ?></div>
-                    <div class="label">Restantes</div>
-                </div>
-            </div>
+            <div class="tablero-wrap"><div class="grid" id="grid"></div></div>
+        </div>
+        <div class="right">
+            <h6><i class="fas fa-history me-1"></i>Ultimos</h6>
+            <div class="list" id="ultimosList"><p class="text-muted" style="font-size:0.65rem">Sin numeros</p></div>
         </div>
     </div>
-
-    <div class="container-fluid px-3">
-        <div class="row g-3">
-            <div class="col-12 col-lg-9">
-                <div class="numero-actual-container fade-in-up">
-                    <div class="numero-actual" id="numeroActual">--</div>
-                    <div class="numero-actual-label" id="numeroActualLabel">Esperando inicio...</div>
-                </div>
-
-                <div class="controles d-flex justify-content-center gap-3 flex-wrap">
-                    <button class="btn btn-success btn-lg" id="btnPlay">
-                        <i class="fas fa-play me-2"></i>Iniciar Sorteo
-                    </button>
-                    <button class="btn btn-warning btn-lg d-none" id="btnPausa">
-                        <i class="fas fa-pause me-2"></i>Pausar
-                    </button>
-                    <button class="btn btn-danger btn-lg" id="btnDetener">
-                        <i class="fas fa-stop me-2"></i>Finalizar
-                    </button>
-                </div>
-
-                <div class="tablero">
-                    <div class="tablero-grid" id="tableroGrid"></div>
-                </div>
-            </div>
-
-            <div class="col-12 col-lg-3">
-                <div class="ultimos-numeros">
-                    <h6 class="fw-bold mb-3"><i class="fas fa-history me-1"></i>Últimos números</h6>
-                    <div id="listaUltimosNumeros">
-                        <p class="text-muted small mb-0">Aún no hay números sorteados</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script>
-    // ============================================================
-    // CONSTANTES DEL BINGO
-    // ============================================================
-    const BINGO_ID = <?= $bingo['id_bingo'] ?>;
-    const NOMBRE_TIPO = '<?= strtolower($bingo['nombre_tipo']) ?>';
-    const ES_BINGO_LOCO = (NOMBRE_TIPO === 'loco');
-    const VELOCIDAD_MS = <?= $bingo['velocidad_segundos'] ?> * 1000;
-    const ESTADO_INICIAL = <?= $bingo['estado'] ?>;
-    const BASE_URL = window.location.href.split('?')[0];
-
-    // ============================================================
-    // VARIABLES GLOBALES
-    // ============================================================
-    let numerosDisponibles = [];   // Array de OBJETOS {numero, opuesto}
-    let numerosSorteados = [];     // Array simple [1, 2, 3...]
-    let bancoNumeros = [];         // Datos completos del banco (para buscar opuestos)
-    let timerSorteo = null;
-    let timerAudio = null;
-    let enCurso = false;
-    let pausado = false;
-    let procesando = false;        // Para evitar solapamiento de sorteos
-
-    // ============================================================
-    // INICIALIZAR TABLERO (1-90)
-    // ============================================================
-    function inicializarTablero() {
-        $('#tableroGrid').empty();
-        for (let i = 1; i <= 90; i++) {
-            $('#tableroGrid').append('<div class="tablero-numero" data-numero="' + i + '">' + i + '</div>');
-        }
-    }
-
-    // ============================================================
-    // INICIALIZAR ARRAY DE NÚMEROS DISPONIBLES
-    // Se llena con banco_de_numeros y se restan los ya sorteados
-    // ============================================================
-    function inicializarArrayNumeros(banco, sorteados) {
-        bancoNumeros = banco || [];
-        numerosSorteados = sorteados || [];
-        
-        // Crear array disponible: todos los números del banco
-        numerosDisponibles = [];
-        banco.forEach(function(item) {
-            // Si NO está en sorteados, lo agregamos
-            if (numerosSorteados.indexOf(item.numero) === -1) {
-                numerosDisponibles.push({
-                    numero: item.numero,
-                    opuesto: item.opuesto
-                });
-            }
-        });
-    }
-
-    // ============================================================
-    // SORTEAR NÚMERO DESDE JS (Math.random sobre el array disponible)
-    // ============================================================
-    function sortearNumeroJS() {
-        if (numerosDisponibles.length === 0) return null;
-        
-        // Elegir índice aleatorio
-        const indice = Math.floor(Math.random() * numerosDisponibles.length);
-        const elegido = numerosDisponibles[indice];
-        
-        // Eliminar del array disponible
-        numerosDisponibles.splice(indice, 1);
-        
-        let resultados = [{
-            numero: elegido.numero,
-            opuesto: null // El opuesto se buscará después
-        }];
-        
-        // Si es bingo loco y el número TIENE opuesto (no null), también lo sorteamos
-        if (ES_BINGO_LOCO && elegido.opuesto !== null && elegido.opuesto !== undefined) {
-            const opuestoVal = parseInt(elegido.opuesto);
-            
-            // Buscar en disponibles
-            const idxOp = numerosDisponibles.findIndex(function(item) {
-                return item.numero === opuestoVal;
-            });
-            
-            if (idxOp !== -1) {
-                // Eliminar opuesto del array disponible
-                numerosDisponibles.splice(idxOp, 1);
-                resultados.push({
-                    numero: opuestoVal,
-                    opuesto: null
-                });
-            }
-        }
-        
-        return resultados;
-    }
-
-    // ============================================================
-    // PROCESAR UN CICLO COMPLETO DE SORTEO
-    // ============================================================
-    function procesarCiclo() {
-        if (pausado || !enCurso || procesando) return;
-        if (numerosDisponibles.length === 0) {
-            enCurso = false;
-            $('#btnPlay').removeClass('d-none').html('<i class="fas fa-play me-2"></i>Iniciar');
-            $('#btnPausa').addClass('d-none');
-            $('#numeroActualLabel').text('🎯 Todos los números han salido');
-            return;
-        }
-        
-        procesando = true;
-        
-        // 1. Sortear desde JS
-        const resultado = sortearNumeroJS();
-        if (!resultado) {
-            procesando = false;
-            return;
-        }
-        
-        // 2. Guardar en BD
-        guardarNumerosEnBD(resultado).done(function(resp) {
-            if (resp.success) {
-                // 3. Mostrar los números secuencialmente
-                mostrarNumerosSecuencial(resultado, function() {
-                    procesando = false;
-                    // Programar siguiente ciclo
-                    timerSorteo = setTimeout(procesarCiclo, VELOCIDAD_MS);
-                });
-            } else {
-                procesando = false;
-                // Reintentar
-                timerSorteo = setTimeout(procesarCiclo, 2000);
-            }
-        }).fail(function() {
-            procesando = false;
-            timerSorteo = setTimeout(procesarCiclo, 2000);
-        });
-    }
-
-    // ============================================================
-    // MOSTRAR NÚMEROS SECUENCIALMENTE (con audio y marcas)
-    // ============================================================
-    function mostrarNumerosSecuencial(numeros, callback) {
-        let index = 0;
-        const total = numeros.length;
-        
-        function mostrarSiguiente() {
-            if (index >= total) {
-                if (callback) callback();
-                return;
-            }
-            
-            const item = numeros[index];
-            const num = item.numero;
-            const esOpuesto = (ES_BINGO_LOCO && index > 0); // Primer número es normal, segundo es opuesto
-            
-            // Mostrar número grande
-            mostrarNumeroActual(num, esOpuesto ? 'opuesto' : 'normal');
-            
-            // Marcar en el tablero
-            const celda = $('.tablero-numero[data-numero="' + num + '"]');
-            celda.addClass('ultimo-sorteado');
-            if (esOpuesto) {
-                celda.addClass('sorteado-opuesto');
-            } else {
-                celda.addClass('sorteado');
-            }
-            
-            // Agregar a sorteados
-            numerosSorteados.push(num);
-            
-            // Actualizar contadores
-            $('#totalSorteados').text(numerosSorteados.length);
-            $('#restantesNumeros').text(numerosDisponibles.length);
-            
-            // Reproducir audio y esperar a que termine
-            reproducirAudio(num, function() {
-                // Agregar a la lista de últimos
-                const itemHtml = '<span class="num-item ' + (esOpuesto ? 'opuesto' : 'normal') + '">' + num + '</span>';
-                const lista = $('#listaUltimosNumeros');
-                if (lista.find('p').length) lista.empty();
-                lista.prepend(itemHtml);
-                if (lista.children().length > 30) {
-                    lista.children().last().remove();
-                }
-                
-                // Pasar al siguiente después de 1.2 segundos
-                index++;
-                setTimeout(mostrarSiguiente, 1200);
-            });
-        }
-        
-        mostrarSiguiente();
-    }
-
-    // ============================================================
-    // FUNCIONES AUXILIARES
-    // ============================================================
-    function mostrarNumeroActual(numero, tipo) {
-        const el = $('#numeroActual');
-        const label = $('#numeroActualLabel');
-        el.removeClass('tipo-opuesto');
-        el.text(numero);
-        if (tipo === 'opuesto') {
-            el.addClass('tipo-opuesto');
-            label.text('⚡ Número Opuesto (Bingo Loco)');
-        } else {
-            label.text('Último número sorteado');
-        }
-        el.parent().removeClass('fade-in-up');
-        void el.parent()[0].offsetWidth;
-        el.parent().addClass('fade-in-up');
-    }
-
-    function reproducirAudio(numero, callback) {
-        const audio = new Audio(BASE_URL + 'assets/audios_bingo/' + numero + '.mp3');
-        audio.onended = function() {
-            if (callback) callback();
-        };
-        audio.onerror = function() {
-            // Si falla el audio, continuar después de 300ms
-            if (callback) setTimeout(callback, 300);
-        };
-        audio.play().catch(function() {
-            // Si no se puede reproducir, continuar
-            if (callback) setTimeout(callback, 300);
-        });
-    }
-
-    function guardarNumerosEnBD(numeros) {
-        return $.ajax({
-            url: BASE_URL + '?action=api_sortear',
-            method: 'POST',
-            data: { 
-                id_bingo: BINGO_ID, 
-                numeros: JSON.stringify(numeros)
-            },
-            dataType: 'json'
-        });
-    }
-
-    function cambiarEstado(estado) {
-        return $.ajax({
-            url: BASE_URL + '?action=api_estado',
-            method: 'POST',
-            data: { id_bingo: BINGO_ID, estado: estado },
-            dataType: 'json'
-        });
-    }
-
-    function cargarEstadoBingo() {
-        return $.ajax({
-            url: BASE_URL + '?action=api_bingo&id=' + BINGO_ID,
-            method: 'GET',
-            dataType: 'json'
-        });
-    }
-
-    function contarRegresivo(callback) {
-        let count = 3;
-        const overlay = $('<div class="countdown-overlay"><div class="countdown-number">3</div></div>');
-        $('body').append(overlay);
-        const interval = setInterval(function() {
-            count--;
-            if (count > 0) {
-                overlay.find('.countdown-number').text(count);
-            } else if (count === 0) {
-                overlay.find('.countdown-number').text('¡GO!').css('color', '#28a745');
-            } else {
-                clearInterval(interval);
-                overlay.remove();
-                if (callback) callback();
-            }
-        }, 800);
-    }
-
-    // ============================================================
-    // EVENTOS DE BOTONES
-    // ============================================================
-    $('#btnPlay').on('click', function() {
-        const btn = $(this);
-        
-        if (ESTADO_INICIAL === 3) { 
-            Swal.fire({ icon: 'warning', title: 'Bingo finalizado', text: 'Este bingo ya está finalizado.' });
-            return; 
-        }
-        
-        if (enCurso && pausado) {
-            // REANUDAR - después de una pausa
-            pausado = false;
-            btn.addClass('d-none');
-            $('#btnPausa').removeClass('d-none');
-            $('#numeroActualLabel').text('▶ Reanudado');
-            procesarCiclo();
-            return;
-        }
-
-        // Si ya había números sorteados (estado 2) y no estamos en curso, es reanudación
-        if (numerosSorteados.length > 0 && !enCurso) {
-            enCurso = true;
-            pausado = false;
-            procesando = false;
-            btn.addClass('d-none');
-            $('#btnPausa').removeClass('d-none');
-            $('#numeroActualLabel').text('🎲 Reanudando sorteo...');
-            procesarCiclo();
-            return;
-        }
-
-        // PRIMERA VEZ (sin números sorteados)
-        btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Preparando...');
-        
-        contarRegresivo(function() {
-            enCurso = true;
-            pausado = false;
-            procesando = false;
-            btn.addClass('d-none');
-            $('#btnPausa').removeClass('d-none');
-            $('#numeroActualLabel').text('🎲 Sorteando...');
-            cambiarEstado(2);
-            procesarCiclo();
-        });
-    });
-
-    $('#btnPausa').on('click', function() {
-        pausado = true;
-        $(this).addClass('d-none');
-        $('#btnPlay').removeClass('d-none').html('<i class="fas fa-play me-2"></i>Reanudar');
-        $('#numeroActualLabel').text('⏸ Pausado');
-        if (timerSorteo) { clearTimeout(timerSorteo); timerSorteo = null; }
-    });
-
-    $('#btnDetener').on('click', function() {
-        Swal.fire({
-            title: '¿Finalizar bingo?',
-            text: 'Esta acción no se puede deshacer',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#dc3545',
-            cancelButtonColor: '#6c757d',
-            confirmButtonText: '<i class="fas fa-check me-1"></i>Sí, finalizar',
-            cancelButtonText: '<i class="fas fa-times me-1"></i>Cancelar'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                pausado = true; enCurso = false; procesando = false;
-                if (timerSorteo) { clearTimeout(timerSorteo); timerSorteo = null; }
-                cambiarEstado(3).done(function() {
-                    $('#btnPlay').addClass('d-none');
-                    $('#btnPausa').addClass('d-none');
-                    $('#btnDetener').prop('disabled', true);
-                    $('#numeroActualLabel').text('🏁 Bingo finalizado');
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Bingo finalizado',
-                        text: 'El bingo #' + BINGO_ID + ' ha sido finalizado correctamente.',
-                        confirmButtonColor: '#28a745'
-                    });
-                });
-            }
-        });
-    });
-
-    // ============================================================
-    // INICIALIZAR TODO AL CARGAR
-    // ============================================================
-    $(document).ready(function() {
-        inicializarTablero();
-        
-        // Cargar estado desde BD
-        cargarEstadoBingo().done(function(data) {
-            if (data.success) {
-                const banco = data.banco_numeros || [];
-                const sorteados = data.numeros_sorteados || [];
-                const estado = data.estado;
-                
-                // Inicializar array de disponibles usando el banco
-                inicializarArrayNumeros(banco, sorteados);
-                
-                // Marcar sorteados en el tablero
-                sorteados.forEach(function(num) {
-                    $('.tablero-numero[data-numero="' + num + '"]').addClass('sorteado');
-                });
-                
-                // Actualizar contadores
-                $('#totalSorteados').text(sorteados.length);
-                $('#restantesNumeros').text(numerosDisponibles.length);
-                
-                // Mostrar últimos números
-                if (sorteados.length > 0) {
-                    let html = '';
-                    const start = Math.max(0, sorteados.length - 30);
-                    for (let i = sorteados.length - 1; i >= start; i--) {
-                        html += '<span class="num-item normal">' + sorteados[i] + '</span>';
-                    }
-                    $('#listaUltimosNumeros').html(html);
-                    mostrarNumeroActual(sorteados[sorteados.length - 1], 'normal');
-                }
-                
-                // Configurar según estado
-                if (estado === 2) {
-                    $('#btnPlay').html('<i class="fas fa-play me-2"></i>Reanudar');
-                    $('#numeroActualLabel').text('⏸ En pausa');
-                } else if (estado === 3) {
-                    $('#btnPlay').addClass('d-none');
-                    $('#btnDetener').prop('disabled', true);
-                    $('#numeroActualLabel').text('🏁 Bingo finalizado');
-                }
-            }
-        });
-    });
-    </script>
+</div>
+<div class="overlay d-none" id="overlay"><div class="num" id="overlayNum">3</div></div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+const BINGO_ID=<?= $bingo['id_bingo'] ?>,TIPO='<?= strtolower($bingo['nombre_tipo']) ?>',ES_LOCO=(TIPO==='loco'),VEL=<?= $bingo['velocidad_segundos']*1000 ?>,BASE_URL=window.location.href.split('?')[0];let ESTADO_INI=<?= $bingo['estado'] ?>;
+let disponibles=[],sorteados=[],banco=[],timer=null,enCurso=false,pausado=false,procesando=false;
+function initGrid(){var g=document.getElementById("grid");g.innerHTML="";for(var i=1;i<=90;i++){var c=document.createElement("div");c.className="c";c.dataset.numero=i;c.textContent=i;g.appendChild(c)}}
+function initArr(b,s){banco=b||[];sorteados=s||[];disponibles=[];b.forEach(function(it){if(sorteados.indexOf(it.numero)===-1)disponibles.push({numero:it.numero,opuesto:it.opuesto})})}
+function sortear(){if(disponibles.length===0)return null;var idx=Math.floor(Math.random()*disponibles.length),el=disponibles[idx];disponibles.splice(idx,1);var r=[{numero:el.numero,opuesto:null}];if(ES_LOCO&&el.opuesto!==null&&el.opuesto!==undefined){var ov=parseInt(el.opuesto),io=disponibles.findIndex(function(x){return x.numero===ov});if(io!==-1){disponibles.splice(io,1);r.push({numero:ov,opuesto:null})}}return r}
+function ciclo(){if(pausado||!enCurso||procesando)return;if(disponibles.length===0){enCurso=false;$("#btnPlay").removeClass("d-none").prop("disabled",false).html("<i class=\"fas fa-play me-2\"></i>Iniciar");$("#btnPausa").addClass("d-none");$("#statusLabel").text("Completado");return}procesando=true;var r=sortear();if(!r){procesando=false;return}guardarBD(r).done(function(resp){if(resp.success){mostrarSec(r,function(){procesando=false;timer=setTimeout(ciclo,VEL)})}else{procesando=false;timer=setTimeout(ciclo,2000)}}).fail(function(){procesando=false;timer=setTimeout(ciclo,2000)})}
+function mostrarSec(nums,cb){var idx=0,total=nums.length;function sig(){if(idx>=total){if(cb)cb();return}var item=nums[idx],num=item.numero,esOp=(ES_LOCO&&idx>0);mostrarNum(num,esOp?"opuesto":"normal");var c=document.querySelector('.c[data-numero="'+num+'"]');if(c){c.classList.add("u");c.classList.add(esOp?"so":"s")}sorteados.push(num);document.getElementById("totalS").textContent=sorteados.length;document.getElementById("restan").textContent=disponibles.length;reproducir(num,function(){var l=document.getElementById("ultimosList");l.querySelector("p")&&(l.innerHTML="");var s=document.createElement("span");s.className="ni "+(esOp?"o":"n");s.textContent=num;l.insertBefore(s,l.firstChild);if(l.children.length>50)l.removeChild(l.lastChild);idx++;setTimeout(sig,1100)})}sig()}
+function mostrarNum(n,t){var el=document.getElementById("numActual"),lb=document.getElementById("statusLabel");el.classList.remove("opuesto");el.textContent=n;if(t==="opuesto"){el.classList.add("opuesto");lb.textContent="Opuesto (Loco)"}else lb.textContent="Ultimo sorteado";el.style.transition="none";el.style.transform="scale(1.3)";setTimeout(function(){el.style.transition="transform 0.3s";el.style.transform="scale(1)"},50)}
+function reproducir(n,cb){var a=new Audio(BASE_URL+"assets/audios_bingo/"+n+".mp3");a.onended=function(){if(cb)cb()};a.onerror=function(){if(cb)setTimeout(cb,300)};a.play().catch(function(){if(cb)setTimeout(cb,300)})}
+function guardarBD(n){return $.ajax({url:BASE_URL+"?action=api_sortear",method:"POST",data:{id_bingo:BINGO_ID,numeros:JSON.stringify(n)},dataType:"json"})}
+function cambiarEstado(e){return $.ajax({url:BASE_URL+"?action=api_estado",method:"POST",data:{id_bingo:BINGO_ID,estado:e},dataType:"json"})}
+function cargarEstado(){return $.ajax({url:BASE_URL+"?action=api_bingo&id="+BINGO_ID,method:"GET",dataType:"json"})}
+function regresivo(cb){var c=3,ov=document.getElementById("overlay"),nm=document.getElementById("overlayNum");ov.classList.remove("d-none");nm.textContent="3";var iv=setInterval(function(){c--;if(c>0)nm.textContent=c;else if(c===0){nm.textContent="GO!";nm.style.color="#28a745"}else{clearInterval(iv);ov.classList.add("d-none");nm.style.color="#fff";if(cb)cb()}},800)}
+$("#btnPlay").on("click",function(){var btn=$(this);if(ESTADO_INI===3){Swal.fire({icon:"warning",title:"Finalizado",text:"Este bingo ya finalizo"});return}if(sorteados.length>0&&!enCurso){enCurso=true;pausado=false;procesando=false;btn.addClass("d-none");$("#btnPausa").removeClass("d-none");$("#statusLabel").text("Sorteando...");ciclo();return}if(enCurso&&pausado){pausado=false;btn.addClass("d-none");$("#btnPausa").removeClass("d-none");$("#statusLabel").text("Sorteando...");ciclo();return}btn.prop("disabled",true).html("<i class=\"fas fa-spinner fa-spin me-2\"></i>Prep...");regresivo(function(){enCurso=true;pausado=false;procesando=false;btn.addClass("d-none");$("#btnPausa").removeClass("d-none");$("#statusLabel").text("Sorteando...");cambiarEstado(2);ciclo()})});
+$("#btnPausa").on("click",function(){pausado=true;$(this).addClass("d-none");$("#btnPlay").removeClass("d-none").prop("disabled",false).html("<i class=\"fas fa-play me-2\"></i>Reanudar");$("#statusLabel").text("Pausado");if(timer){clearTimeout(timer);timer=null}});
+$("#btnDetener").on("click",function(){Swal.fire({title:"Finalizar?",text:"No se puede deshacer",icon:"warning",showCancelButton:true,confirmButtonColor:"#dc3545",cancelButtonColor:"#6c757d",confirmButtonText:"Si, finalizar",cancelButtonText:"Cancelar"}).then(function(r){if(r.isConfirmed){pausado=true;enCurso=false;procesando=false;if(timer){clearTimeout(timer);timer=null}cambiarEstado(3).done(function(){ESTADO_INI=3;$("#btnPlay").addClass("d-none");$("#btnPausa").addClass("d-none");$("#btnDetener").prop("disabled",true);$("#statusLabel").text("Finalizado");Swal.fire({icon:"success",title:"Finalizado",text:"Bingo #"+BINGO_ID+" finalizado"})})}})});
+$(document).ready(function(){initGrid();cargarEstado().done(function(d){if(d.success){var b=d.banco_numeros||[],s=d.numeros_sorteados||[],e=d.estado;ESTADO_INI=e;initArr(b,s);s.forEach(function(n){var c=document.querySelector('.c[data-numero="'+n+'"]');if(c)c.classList.add("s")});document.getElementById("totalS").textContent=s.length;document.getElementById("restan").textContent=disponibles.length;if(s.length>0){var h="",st=Math.max(0,s.length-50);for(var i=s.length-1;i>=st;i--)h+="<span class=\"ni n\">"+s[i]+"</span>";document.getElementById("ultimosList").innerHTML=h;mostrarNum(s[s.length-1],"normal")}if(e===2){$("#btnPlay").removeClass("d-none").prop("disabled",false).html("<i class=\"fas fa-play me-2\"></i>Reanudar");$("#btnDetener").prop("disabled",false);$("#statusLabel").text("Pausado");}else if(e===3){$("#btnPlay").addClass("d-none");$("#btnPausa").addClass("d-none");$("#btnDetener").prop("disabled",true);$("#statusLabel").text("Finalizado")}}})});
+</script>
 </body>
 </html>
+
