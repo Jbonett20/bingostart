@@ -69,12 +69,11 @@ switch ($action) {
             'usuario' => $_SESSION['jugador_usuario']
         ];
 
-        $db = Database::getInstance();
+                $db = Database::getInstance();
         $bingos = $db->fetchAll(
             "SELECT b.*, tb.nombre_tipo 
              FROM bingos b
              INNER JOIN tipos_bingo tb ON b.id_tipo_bingo = tb.id_tipo_bingo
-             WHERE DATE(b.created_at) = CURDATE()
              ORDER BY b.estado ASC, b.created_at DESC"
         );
 
