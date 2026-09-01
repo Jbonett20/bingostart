@@ -2,3 +2,4 @@ openspec/
 text_cookie
 .github/
 .vendor/
+.env

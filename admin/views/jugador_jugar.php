@@ -44,6 +44,12 @@
         .overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;z-index:9999}
         .overlay .num{font-size:15rem;font-weight:900;color:#fff;animation:cp 1s ease}
         @keyframes cp{0%{transform:scale(2);opacity:0}50%{transform:scale(1);opacity:1}100%{transform:scale(.8);opacity:.8}}
+        .overlayGrande{position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle,rgba(0,0,0,0.85),rgba(0,0,0,0.97));display:flex;align-items:center;justify-content:center;z-index:9998;pointer-events:none;overflow:hidden}
+        .overlayGrande .num{font-size:clamp(12rem,45vw,40rem);font-weight:900;line-height:1;color:#ffe45c;background:linear-gradient(180deg,#fff 0%,#ffe98a 35%,#ffd54f 55%,#ffb300 78%,#fff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(255,215,0,0.9)) drop-shadow(0 0 70px rgba(255,170,0,0.55));animation:cpGrande 2s ease}
+        .overlayGrande .num.opuesto{background:linear-gradient(180deg,#fff 0%,#ff9a8a 35%,#ff6b6b 55%,#e3342f 80%,#fff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(255,70,70,0.9)) drop-shadow(0 0 70px rgba(220,40,40,0.55))}
+        .overlayGrande .spark{position:absolute;color:#ffdf6b;text-shadow:0 0 12px #ffc400,0 0 30px #ff9d00;opacity:0;animation:twinkle 1.6s ease-in-out infinite;pointer-events:none}
+        @keyframes twinkle{0%{transform:scale(0) rotate(0deg);opacity:0}30%{transform:scale(1.15) rotate(30deg);opacity:1}70%{transform:scale(1) rotate(15deg);opacity:.85}100%{transform:scale(0) rotate(45deg);opacity:0}}
+        @keyframes cpGrande{0%{transform:scale(2.4);opacity:0}12%{transform:scale(1);opacity:1}78%{transform:scale(1);opacity:1}100%{transform:scale(.6);opacity:0}}
         @media(max-width:768px){.right{width:100px}.right .list .ni{width:24px;height:24px}}
         @media(max-width:600px){.right{display:none}.grid .c{font-size:clamp(0.45rem,2vw,0.6rem)}}
     </style>
@@ -89,6 +95,7 @@
     </div>
 </div>
 <div class="overlay d-none" id="overlay"><div class="num" id="overlayNum">3</div></div>
+<div class="overlayGrande d-none" id="overlayGrande"><div class="num" id="overlayGrandeNum">0</div><span class="spark" style="top:12%;left:16%;font-size:4rem;animation-delay:0s">✦</span><span class="spark" style="top:18%;right:12%;font-size:3rem;animation-delay:0.3s">✧</span><span class="spark" style="bottom:16%;left:20%;font-size:3.4rem;animation-delay:0.6s">✦</span><span class="spark" style="bottom:22%;right:18%;font-size:4.2rem;animation-delay:0.9s">✧</span><span class="spark" style="top:36%;right:7%;font-size:2.4rem;animation-delay:0.15s">✦</span><span class="spark" style="top:40%;left:7%;font-size:2.6rem;animation-delay:0.45s">✦</span><span class="spark" style="top:7%;left:44%;font-size:2.8rem;animation-delay:0.75s">✧</span><span class="spark" style="bottom:9%;left:46%;font-size:2.2rem;animation-delay:1.05s">✦</span></div>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
@@ -98,10 +105,29 @@ let disponibles=[],sorteados=[],banco=[],timer=null,enCurso=false,pausado=false,
 function initGrid(){var g=document.getElementById("grid");g.innerHTML="";for(var i=1;i<=90;i++){var c=document.createElement("div");c.className="c";c.dataset.numero=i;c.textContent=i;g.appendChild(c)}}
 function initArr(b,s){banco=b||[];sorteados=s||[];disponibles=[];b.forEach(function(it){if(sorteados.indexOf(it.numero)===-1)disponibles.push({numero:it.numero,opuesto:it.opuesto})})}
 function sortear(){if(disponibles.length===0)return null;var idx=Math.floor(Math.random()*disponibles.length),el=disponibles[idx];disponibles.splice(idx,1);var r=[{numero:el.numero,opuesto:null}];if(ES_LOCO&&el.opuesto!==null&&el.opuesto!==undefined){var ov=parseInt(el.opuesto),io=disponibles.findIndex(function(x){return x.numero===ov});if(io!==-1){disponibles.splice(io,1);r.push({numero:ov,opuesto:null})}}return r}
-function ciclo(){if(pausado||!enCurso||procesando)return;if(disponibles.length===0){enCurso=false;$("#btnPlay").removeClass("d-none").prop("disabled",false).html("<i class=\"fas fa-play me-2\"></i>Iniciar");$("#btnPausa").addClass("d-none");$("#statusLabel").text("Completado");return}procesando=true;var r=sortear();if(!r){procesando=false;return}guardarBD(r).done(function(resp){if(resp.success){mostrarSec(r,function(){procesando=false;timer=setTimeout(ciclo,VEL)})}else{procesando=false;timer=setTimeout(ciclo,2000)}}).fail(function(){procesando=false;timer=setTimeout(ciclo,2000)})}
-function mostrarSec(nums,cb){var idx=0,total=nums.length;function sig(){if(idx>=total){if(cb)cb();return}var item=nums[idx],num=item.numero,esOp=(ES_LOCO&&idx>0);mostrarNum(num,esOp?"opuesto":"normal");var c=document.querySelector('.c[data-numero="'+num+'"]');if(c){c.classList.add("u");c.classList.add(esOp?"so":"s")}sorteados.push(num);document.getElementById("totalS").textContent=sorteados.length;document.getElementById("restan").textContent=disponibles.length;reproducir(num,function(){var l=document.getElementById("ultimosList");l.querySelector("p")&&(l.innerHTML="");var s=document.createElement("span");s.className="ni "+(esOp?"o":"n");s.textContent=num;l.insertBefore(s,l.firstChild);if(l.children.length>50)l.removeChild(l.lastChild);idx++;setTimeout(sig,1100)})}sig()}
+function ciclo(){
+    if(pausado||!enCurso||procesando)return;
+    if(disponibles.length===0){
+        enCurso=false;
+        $("#btnPlay").removeClass("d-none").prop("disabled",false).html("<i class=\"fas fa-play me-2\"></i>Iniciar");
+        $("#btnPausa").addClass("d-none");$("#statusLabel").text("Completado");return}
+        procesando=true;
+        var r=sortear();
+        if(!r){procesando=false;return}
+guardarBD(r).done(function(resp){
+    if(resp.success){
+        mostrarSec(r,function(){
+            procesando=false;timer=setTimeout(ciclo,VEL)
+        })}else{
+            procesando=false;timer=setTimeout(ciclo,2000)}})
+            .fail(function(){
+                procesando=false;timer=setTimeout(ciclo,2000)})}
+function mostrarSec(nums,cb){var idx=0,total=nums.length;function sig(){if(idx>=total){if(cb)cb();return}var item=nums[idx],num=item.numero,esOp=(ES_LOCO&&idx>0);mostrarNum(num,esOp?"opuesto":"normal");var c=document.querySelector('.c[data-numero="'+num+'"]');if(c){c.classList.add("u");c.classList.add(esOp?"so":"s")}sorteados.push(num);document.getElementById("totalS").textContent=sorteados.length;document.getElementById("restan").textContent=disponibles.length;reproducirGrande(num,esOp,function(){var l=document.getElementById("ultimosList");l.querySelector("p")&&(l.innerHTML="");var s=document.createElement("span");s.className="ni "+(esOp?"o":"n");s.textContent=num;l.insertBefore(s,l.firstChild);if(l.children.length>50)l.removeChild(l.lastChild);idx++;setTimeout(sig,2000)})}sig()}
 function mostrarNum(n,t){var el=document.getElementById("numActual"),lb=document.getElementById("statusLabel");el.classList.remove("opuesto");el.textContent=n;if(t==="opuesto"){el.classList.add("opuesto");lb.textContent="Opuesto (Loco)"}else lb.textContent="Ultimo sorteado";el.style.transition="none";el.style.transform="scale(1.3)";setTimeout(function(){el.style.transition="transform 0.3s";el.style.transform="scale(1)"},50)}
 function reproducir(n,cb){var a=new Audio(BASE_URL+"assets/audios_bingo/"+n+".mp3");a.onended=function(){if(cb)cb()};a.onerror=function(){if(cb)setTimeout(cb,300)};a.play().catch(function(){if(cb)setTimeout(cb,300)})}
+function mostrarGrande(num,esOp){var ov=document.getElementById("overlayGrande"),nm=document.getElementById("overlayGrandeNum");nm.textContent=num;nm.classList.toggle("opuesto",!!esOp);ov.classList.remove("d-none");nm.style.animation="none";void nm.offsetWidth;nm.style.animation="cpGrande 2s ease"}
+function ocultarGrande(){document.getElementById("overlayGrande").classList.add("d-none")}
+function reproducirGrande(num,esOp,cb){mostrarGrande(num,esOp);var done=false;function ocultar(){if(done)return;done=true;ocultarGrande();if(cb)cb()}var minT=setTimeout(ocultar,2000);reproducir(num,function(){clearTimeout(minT);ocultar()})}
 function guardarBD(n){return $.ajax({url:BASE_URL+"?action=api_sortear",method:"POST",data:{id_bingo:BINGO_ID,numeros:JSON.stringify(n)},dataType:"json"})}
 function cambiarEstado(e){return $.ajax({url:BASE_URL+"?action=api_estado",method:"POST",data:{id_bingo:BINGO_ID,estado:e},dataType:"json"})}
 function cargarEstado(){return $.ajax({url:BASE_URL+"?action=api_bingo&id="+BINGO_ID,method:"GET",dataType:"json"})}

@@ -11,8 +11,10 @@ if (file_exists(__DIR__ . '/../../.env')) {
 
 // Configurar sesión
 if (session_status() === PHP_SESSION_NONE) {
+    // La sesión no debe expirar; solo se cierra con logout
+    ini_set('session.gc_maxlifetime', 60 * 60 * 24 * 365);
     session_set_cookie_params([
-        'lifetime' => $session_lifetime ?? 3600,
+        'lifetime' => $session_lifetime ?? 60 * 60 * 24 * 365, // 1 año
         'path' => '/',
         'httponly' => true
     ]);
